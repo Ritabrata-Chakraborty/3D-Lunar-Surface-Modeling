@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Lunar Surface Modeling from Chandrayaan-2 TMC DEM Data</title>
+<meta name="description" content="Chandrayaan-2 TMC DEM tiles turned into true-scale, curvature-corrected lunar terrain in Unreal Engine 5 with adjustable sun lighting. Finalist, ISRO Immersion Startup Challenge 2024.">
+<link rel="canonical" href="https://ritabrata-chakraborty.github.io/3D-Lunar-Surface-Modeling/">
+
+<!-- Open Graph / social -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D Lunar Surface Modeling from Chandrayaan-2 TMC DEM Data">
+<meta property="og:description" content="Curvature-corrected Chandrayaan-2 DEM terrain rendered in Unreal Engine 5. ISRO Immersion Startup Challenge 2024 finalist.">
+<meta property="og:url" content="https://ritabrata-chakraborty.github.io/3D-Lunar-Surface-Modeling/">
+<meta property="og:image" content="https://ritabrata-chakraborty.github.io/3D-Lunar-Surface-Modeling/assets/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap">
+
+<style>
+:root {
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --bg: #f8faf9; --fg: #1a1e1d; --muted: #59625f; --rule: #dde3e1;
+  --card: #ffffff; --accent: #0f6b5c; --accent-soft: #e3f1ee; --code: #edf2f0; --head: #f0f4f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111615; --fg: #e8eceb; --muted: #9fa9a6; --rule: #29302e;
+    --card: #181e1d; --accent: #6fd1bd; --accent-soft: #17302b; --code: #1b2120; --head: #1d2422;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111615; --fg: #e8eceb; --muted: #9fa9a6; --rule: #29302e;
+  --card: #181e1d; --accent: #6fd1bd; --accent-soft: #17302b; --code: #1b2120; --head: #1d2422;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 18px/1.7 var(--serif);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+header { padding: 64px 0 34px; text-align: center; border-bottom: 1px solid var(--rule); }
+.kicker { font: 600 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: clamp(26px, 4.2vw, 38px); line-height: 1.18; margin: 18px auto 22px; max-width: 24em; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+.authors { font-size: 19px; margin: 0 0 8px; }
+.authors .name { white-space: nowrap; }
+.authors a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.authors a:hover { text-decoration-color: var(--accent); }
+.affil { font: 14px/1.55 var(--sans); color: var(--muted); margin: 0; }
+.citeline { font: 13px/1.5 var(--sans); color: var(--muted); margin: 14px auto 0; max-width: 46em; text-wrap: balance; }
+.citeline a { color: var(--muted); }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+.btn {
+  display: inline-flex; align-items: center; font: 600 14px/1 var(--sans); color: var(--bg); background: var(--fg);
+  padding: 11px 20px; border: 1px solid var(--fg); border-radius: 999px; text-decoration: none; transition: opacity .15s;
+}
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--rule); }
+.btn.ghost:hover { border-color: var(--muted); opacity: 1; }
+.btn:hover { opacity: .85; }
+section { padding: 44px 0; border-bottom: 1px solid var(--rule); }
+h2 { font: 600 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 20px; }
+h3 { font: 600 16px/1.4 var(--sans); margin: 32px 0 12px; }
+p { margin: 0 0 1em; }
+section > p, section li { text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto; }
+sub, sup { line-height: 0; }
+.keywords { font: 14px/1.6 var(--sans); color: var(--muted); margin: 0; text-align: left; hyphens: manual; }
+.keywords b { color: var(--fg); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0; }
+.stat { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; }
+.stat b { display: block; font: 700 27px/1.15 var(--serif); color: var(--accent); white-space: nowrap; }
+.stat small { display: block; font: 13.5px/1.45 var(--sans); color: var(--muted); margin-top: 6px; }
+.note { font: 14px/1.6 var(--sans); color: var(--muted); background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin: 22px 0 0; text-align: left; }
+ul.spec { margin: 0 0 1em; padding-left: 1.2em; }
+ul.spec li { margin-bottom: .35em; }
+figure { margin: 28px 0; }
+figure a { display: block; }
+figure img { width: 100%; height: auto; display: block; border-radius: 8px; background: #fff; border: 1px solid var(--rule); }
+figure.narrow { max-width: 720px; margin-left: auto; margin-right: auto; }
+figcaption { text-wrap: balance; font: 14px/1.6 var(--sans); color: var(--muted); margin: 12px auto 0; max-width: 46em; text-align: center; }
+figcaption b { color: var(--fg); }
+.table-wrap { overflow-x: auto; margin: 0 0 28px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
+table { width: 100%; border-collapse: collapse; font: 15px/1.45 var(--serif); }
+th, td { padding: 9px 11px; border-bottom: 1px solid var(--rule); text-align: center; vertical-align: middle; }
+thead th { background: var(--head); font-weight: 600; font-size: 14px; line-height: 1.35; color: var(--fg); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.best td { background: var(--accent-soft); }
+tr.mean td { font-weight: 600; background: var(--head); }
+.tcap { font: 14px/1.6 var(--sans); color: var(--muted); margin: 0 auto 10px; max-width: 46em; text-align: center; text-wrap: balance; }
+.tcap b { color: var(--fg); }
+.table-wrap + .tnote { margin-top: -18px; }
+.tnote { font: 13px/1.55 var(--sans); color: var(--muted); margin: 8px auto 28px; max-width: 46em; text-align: center; text-wrap: balance; }
+pre {
+  background: var(--code); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 16px 18px; overflow-x: auto; font: 13px/1.6 var(--mono); margin: 0; white-space: pre;
+}
+code { font: .86em var(--mono); background: var(--code); padding: 1px 5px; border-radius: 4px; }
+.head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.head-row h2 { margin: 0; }
+.copy { font: 600 12px/1 var(--sans); background: var(--accent-soft); color: var(--accent); border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+a { color: var(--accent); text-underline-offset: 2px; }
+footer { padding: 32px 0 56px; font: 13px/1.7 var(--sans); color: var(--muted); text-align: center; }
+@media (max-width: 760px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  header { padding: 40px 0 28px; }
+  section { padding: 36px 0; }
+  .stats { gap: 10px; }
+  .stat { padding: 14px; }
+  .stat b { font-size: 23px; }
+  .buttons { gap: 8px; }
+  .btn { padding: 9px 14px; font-size: 13px; }
+}
+.theme-toggle { position: fixed; top: 14px; right: 14px; z-index: 10; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px; border: 1px solid var(--rule); background: var(--card); color: var(--fg); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.08); transition: border-color .15s; }
+.theme-toggle:hover { border-color: var(--muted); }
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle .sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
+}
+</style>
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body>
+<button class="theme-toggle" type="button" aria-label="Switch between light and dark theme" title="Light / dark theme" onclick="var d=document.documentElement,c=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+</button>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">ISRO Immersion 2024 &middot; Finalist</div>
+    <h1>3D Lunar Surface Modeling from Chandrayaan-2 TMC DEM Data</h1>
+    <p class="authors">
+      <span class="name"><a href="https://scholar.google.com/citations?user=JikCewwAAAAJ&amp;hl=en">Ritabrata Chakraborty</a></span>
+    </p>
+    <p class="affil">Team Antariksh Anveshak &middot; Birla Institute of Technology and Science, Pilani, India</p>
+    <p class="citeline">AI for Space and Geospatial Innovation track, ISRO Immersion Startup Challenge, July 2024</p>
+    <div class="buttons">
+      <a class="btn" href="https://drive.google.com/file/d/16G0VYC5aEpGW_xqj6y0GRwX1Hb5cWeJk/view?usp=drive_link">Slides</a>
+      <a class="btn ghost" href="https://ritabrata-chakraborty.github.io/Portfolio/">Portfolio</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>This project turns Chandrayaan-2 Terrain Mapping Camera (TMC) digital elevation models into explorable, true-scale lunar terrain in Unreal Engine&nbsp;5. Each DEM tile is converted into a 16-bit heightmap, the Moon's curvature is added relative to the tile centre, and a null-value mask hides gaps in the data. The terrain is then lit with an adjustable sun (azimuth, elevation and intensity) and rendered with Lumen, Nanite and World Partition, so the same pipeline serves visual inspection, mission planning and training scenarios.</p>
+  <figure>
+    <a href="assets/hero.jpg"><img src="assets/hero.jpg" alt="Grey lunar terrain rendered in Unreal Engine 5, showing craters and ridges lit at a low sun angle" width="1262" height="420"></a>
+    <figcaption><b>Figure 1:</b> UE5 Recreation of Chandrayaan-2 TMC Tile <code>ch2_tmc_ndn_20220614T1810117259_d_dtm_d32</code></figcaption>
+  </figure>
+  <p class="keywords"><b>Keywords:</b> Chandrayaan-2, TMC, Digital Elevation Model, Lunar Terrain, Heightmap, Unreal Engine 5, Lumen, Nanite, World Partition, QGIS</p>
+</section>
+
+<section id="highlights">
+  <h2>Highlights</h2>
+  <div class="stats">
+    <div class="stat"><b>&lt;&nbsp;10&nbsp;s</b><small>per DEM tile, from import to heightmap, with the automation plugin</small></div>
+    <div class="stat"><b>16-bit</b><small>heightmaps: 65,536 height levels instead of 256 at 8-bit</small></div>
+    <div class="stat"><b>10&nbsp;m</b><small>typical TMC spatial resolution, used to scale the terrain in UE5</small></div>
+    <div class="stat"><b>Finalist</b><small>ISRO Immersion Startup Challenge, AI for Space and Geospatial Innovation</small></div>
+  </div>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <ul class="spec">
+    <li><b>Data acquisition:</b> TMC DEM tiles (<code>.tif</code> heightmaps) for a lunar patch are downloaded from the <a href="https://chmapbrowse.issdc.gov.in">ISSDC Chandrayaan-2 map browser</a>.</li>
+    <li><b>Preparation in QGIS:</b> multiple tiles are stitched by latitude and longitude, kept to a single projection (polar-stereographic and equirectangular tiles cannot be mixed), cropped and exported as one <code>.tif</code>.</li>
+    <li><b>Heightmap conversion:</b> in Python, the DEM is read with GDAL, converted to 16-bit integers and saved as a single-channel <code>.png</code> heightmap.</li>
+    <li><b>Curvature:</b> each pixel's latitude and longitude is converted to <i>x</i>, <i>y</i>, <i>z</i>, its height is measured relative to the normal at the central pixel, shifted so the borders sit at the base, and added to the original heightmap.</li>
+    <li><b>Null mask:</b> an 8-bit binary mask marks valid DEM values as 255 and null values as 0.</li>
+    <li><b>Unreal Engine 5:</b> the curved heightmap is imported as a landscape, scaled with <i>x</i>&nbsp;=&nbsp;<i>y</i>&nbsp;= spatial resolution and <i>z</i>&nbsp;= (max height&nbsp;&minus; min height)&nbsp;/&nbsp;512 (1 UE unit = 1&nbsp;cm), and the mask is applied as a material to hide null areas.</li>
+    <li><b>Automation:</b> a custom UE plugin takes the heightmap and mask as inputs and builds the terrain, processing each tile in under 10&nbsp;s.</li>
+  </ul>
+  <figure>
+    <a href="assets/pipeline.jpg"><img src="assets/pipeline.jpg" alt="Flat-base heightmap plus lunar curvature equals curved heightmap, imported into UE5, then a mask removes null areas" width="2880" height="1328" loading="lazy"></a>
+    <figcaption><b>Figure 2:</b> Heightmap with Flat Base + Lunar Curvature = Curved Heightmap, Imported into UE5; the Null-Value Mask Then Removes the Invalid Boundary (Red)</figcaption>
+  </figure>
+</section>
+
+<section id="rendering">
+  <h2>Rendering</h2>
+  <p>The sun is a directional light whose azimuth, elevation and intensity can be changed live, with a Milky Way sky sphere for background illumination. Low sun elevations bring out crater rims and ridges, which matters for landing-site and traverse analysis.</p>
+  <figure>
+    <a href="assets/lighting.jpg"><img src="assets/lighting.jpg" alt="The same lunar tile rendered under three sun settings" width="2933" height="338" loading="lazy"></a>
+    <figcaption><b>Figure 3:</b> One Tile Under Three Sun Settings. (Left to Right) Azimuth 270°, Elevation 10°, 2.5&nbsp;lux; Azimuth 270°, Elevation 15°, 2.5&nbsp;lux; Azimuth 180°, Elevation 15°, 1&nbsp;lux</figcaption>
+  </figure>
+  <ul class="spec">
+    <li><b>Lumen:</b> dynamic global illumination with diffuse bounce lighting and soft shadows, using software ray tracing so it runs without ray-tracing hardware.</li>
+    <li><b>Nanite:</b> virtualized geometry that switches to coarser triangles when zoomed out and keeps pixel-scale detail up close, with no manual LOD setup.</li>
+    <li><b>World Partition:</b> streams only the visible cells of large terrains, with hierarchical LOD for distant areas.</li>
+    <li><b>Virtual Shadow Maps and Large World Coordinates:</b> long shadow distances and 64-bit positions for accurate large-scale scenes.</li>
+  </ul>
+  <figure class="narrow">
+    <a href="assets/lumen.jpg"><img src="assets/lumen.jpg" alt="Lunar tile rendered with Lumen disabled (top) and enabled (bottom)" width="1118" height="625" loading="lazy"></a>
+    <figcaption><b>Figure 4:</b> Lumen Disabled (Top) and Enabled (Bottom)</figcaption>
+  </figure>
+  <figure class="narrow">
+    <a href="assets/nanite.jpg"><img src="assets/nanite.jpg" alt="Two wireframe views of the lunar mesh, zoomed out and zoomed in, comparing Nanite (blue) and traditional (orange) meshes" width="1092" height="426" loading="lazy"></a>
+    <figcaption><b>Figure 5:</b> Lunar Surface Wireframes, Zoomed Out (Left) and Zoomed In (Right). Nanite (Blue) Coarsens Distant Geometry; the Traditional Mesh (Orange) Keeps Full Detail</figcaption>
+  </figure>
+  <figure class="narrow">
+    <a href="assets/partition.jpg"><img src="assets/partition.jpg" alt="Top-down lunar terrain divided into a grid of World Partition cells" width="861" height="385" loading="lazy"></a>
+    <figcaption><b>Figure 6:</b> World Partition Cells (Orange) Streamed over the Lunar Terrain</figcaption>
+  </figure>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <h3>Verification</h3>
+  <p>The UE5 terrain was checked against the ISSDC preview and against hillshade and contour renderings of the same DEM in QGIS. Contours, peaks and craters line up across all four views. The approach follows the one NASA used to recreate the Apollo&nbsp;17 landing site in Unreal Engine from Lunar Reconnaissance Orbiter data.</p>
+  <figure class="narrow">
+    <a href="assets/verify.jpg"><img src="assets/verify.jpg" alt="Four vertical strips of the same lunar tile: ISSDC snapshot, QGIS hillshade, QGIS contours and the UE5 recreation" width="1377" height="855" loading="lazy"></a>
+    <figcaption><b>Figure 7:</b> (Left to Right) ISSDC Snapshot, QGIS Hillshade, QGIS Contours and Our UE5 Recreation of the Same Tile</figcaption>
+  </figure>
+  <figure class="narrow">
+    <a href="assets/nasa.jpg"><img src="assets/nasa.jpg" alt="Apollo 17 lunar module photograph beside NASA's Unreal Engine recreation" width="1282" height="627" loading="lazy"></a>
+    <figcaption><b>Figure 8:</b> Reference: Apollo&nbsp;17 Photograph (Left) and NASA's UE5 Recreation from LRO Data (Right). Images: NASA</figcaption>
+  </figure>
+
+  <h3>Different Lunar Patches</h3>
+  <figure class="narrow">
+    <a href="assets/truescale.jpg"><img src="assets/truescale.jpg" alt="Lunar terrain at true scale with a human mannequin for size reference" width="860" height="370" loading="lazy"></a>
+    <figcaption><b>Figure 9:</b> Lunar Surface at True Scale with a Mannequin for Reference</figcaption>
+  </figure>
+  <figure>
+    <a href="assets/patches.jpg"><img src="assets/patches.jpg" alt="Three further lunar tiles rendered at 1:100 scale, with zoomed-in views of highlighted regions" width="2407" height="764" loading="lazy"></a>
+    <figcaption><b>Figure 10:</b> Three More TMC Tiles at 1:100 Scale, with Zoomed-in Views of the Regions in Red. (Left to Right) <code>…20200121T0825168134_d_dtm_g26</code>, <code>…20211221T1917095490_d_dtm_d32</code>, <code>…20210513T1401073872_d_dtm_hw1</code></figcaption>
+  </figure>
+</section>
+
+<section id="applications">
+  <h2>Applications</h2>
+  <ul class="spec">
+    <li><b>Mission planning:</b> terrain and lighting context for landing sites and surface operations.</li>
+    <li><b>Rover navigation:</b> traverse planning that accounts for energy, lighting and communication line of sight.</li>
+    <li><b>Vehicle design:</b> flying new vehicle concepts in simulation to evaluate safety and operability.</li>
+    <li><b>Training and outreach:</b> immersive, flight-like environments for astronauts and education.</li>
+  </ul>
+  <p class="keywords"><b>Tools:</b> Unreal Engine 5, QGIS, Python (GDAL, NumPy, PyPDS, Pillow)</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Chandrayaan-2 TMC data: <a href="https://chmapbrowse.issdc.gov.in">ISSDC, ISRO</a>
+    &middot; <a href="https://ritabrata-chakraborty.github.io/Portfolio/">Ritabrata Chakraborty</a>
+  </div>
+</footer>
+
+</body>
+</html>
